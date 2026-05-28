@@ -1,0 +1,53 @@
+👤 MEMBRE 4 : Espace Personnel Médical - Diagnostic Médecin & Prise de décision
+Périmètre de code : L'Espace 2 pour la gestion des profils infirmier et auscultation des patients par le médecin.
+
+Python
+
+
+        # -----------------------------------------------------------------
+        # [ESPACE 2] - ESPACE PERSONNEL MÉDICAL
+        # -----------------------------------------------------------------
+        elif choix_espace == "2":
+            profil_choisi = input("\n1.Infirmier 2.Médecin 3.Docteur : ").strip()
+
+            if profil_choisi == "1":
+                id_inf = input("ID Infirmier : ").upper()
+                if id_inf in annuaire_personnel and isinstance(annuaire_personnel[id_inf], Infirmier):
+                    print(f"Bonjour {annuaire_personnel[id_inf].nom}. Gardes : {', '.join(annuaire_personnel[id_inf].jours_garde)}")
+                else: print("[ERREUR] Infirmier inconnu.")
+
+            elif profil_choisi == "2":
+                id_med = input("\nID Médecin : ").upper()
+                if id_med in annuaire_personnel and isinstance(annuaire_personnel[id_med], Medecin) and not isinstance(annuaire_personnel[id_med], Docteur):
+                    med = annuaire_personnel[id_med]
+                    patients_du_med = [pid for pid, p in registre_patients.items() if p['medecin_id'] == id_med and p['statut'] == "En attente de diagnostic"]
+                    if not patients_du_med: print("Aucun patient en attente."); continue
+                    print(f"\nDr. {med.nom}, vos patients :")
+                    for pid in patients_du_med: print(f"- [{pid}] {registre_patients[pid]['nom']} ({registre_patients[pid]['symptomes'][0]})")
+                    
+                    target_id = input("\nID patient à ausculter : ").upper()
+                    if target_id in patients_du_med:
+                        symptome_precis = input("Diagnostic établi : ").lower()
+                        registre_patients[target_id]['symptomes'].append(symptome_precis.capitalize())
+
+                        # >>> MODIFICATION DEMANDÉE : C'est le médecin qui décide manuellement
+                        print("\n--- DÉCISION DU MÉDECIN ---")
+                        print("1. Prendre en charge (Prescription & Sortie)")
+                        print("2. Orienter vers le Docteur (Spécialiste/Urgence)")
+                        decision_med = input("Votre choix (1-2) : ").strip()
+
+                        if decision_med == "1":
+                            try:
+                                ordonnance_text = input("Prescription : ").strip()
+                                registre_patients[target_id]['statut'] = "Soigné - Prêt pour facturation"
+                                registre_patients[target_id]['ordonnance'] = ordonnance_text
+                                med.consultations_effectuees += 1
+                                print("[SUCCÈS] Dossier mis à jour. Patient prêt pour la facturation.")
+                            except Exception: print("[ERREUR] Problème lors de la saisie.")
+                        elif decision_med == "2":
+                            registre_patients[target_id]['statut'] = "Cas Grave - En attente d'opération"
+                            registre_patients[target_id]['medecin_id'] = None
+                            print("[INFO] Patient réorienté vers le Docteur pour prise en charge spécialisée.")
+                        else: print("Choix invalide.")
+                    else: print("ID incorrect.")
+                else: print("[ERREUR] Médecin invalide.")
